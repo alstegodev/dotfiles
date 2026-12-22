@@ -1,5 +1,5 @@
 [config.wallpaper]
-command = "swww"
+command = "awww"
 arguments = ["img", "--transition-type", "any", "--transition-fps", "60"]
 set = true
 
@@ -34,7 +34,14 @@ post_hook = 'swaync-client -rs'
 [templates.gtk3]
 input_path = '~/.config/matugen/templates/gtk-colors.css'
 output_path = '~/.config/gtk-3.0/colors.css'
-post_hook = 'gsettings set org.gnome.desktop.interface gtk-theme ""; gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-{{mode}}'
+# {{mode}} renders as "Dark"/"Light", but theme names are lowercase; adw-gtk3's light variant has no suffix
+post_hook = '''
+mode=$(echo "{{mode}}" | tr "[:upper:]" "[:lower:]")
+if [ "$mode" = light ]; then theme=adw-gtk3; else theme=adw-gtk3-dark; fi
+gsettings set org.gnome.desktop.interface gtk-theme ""
+gsettings set org.gnome.desktop.interface gtk-theme "$theme"
+gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode"
+'''
 
 [templates.gtk4]
 input_path = '~/.config/matugen/templates/gtk-colors.css'
